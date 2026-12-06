@@ -1,0 +1,101 @@
+{
+  "project_name": "thyroid_dual_region_dl_three_backbone_multigrid_aligned_190_68",
+  "seed": 42,
+  "num_classes": 3,
+  "class_labels": [
+    0,
+    1,
+    2
+  ],
+  "image_size": 224,
+  "input_root": "data/dl_inputs",
+  "weights_root": "local_weights/tn5000",
+  "radiomics_data_root": "data/rad_primary",
+  "radiomics_run_root": "outputs/rad_primary",
+  "output_root": "outputs/dl",
+  "expected_development_n": 190,
+  "expected_external_test_n": 68,
+  "backbones": [
+    "resnet18",
+    "convnextv2_tiny",
+    "efficientnetv2_s"
+  ],
+  "primary_embedding_backbone": "selected_by_full_development_inner_cv",
+  "bottleneck_dim": 32,
+  "dropout": 0.2,
+  "freeze_batch_norm": true,
+  "training": {
+    "batch_size": 16,
+    "num_workers": 0,
+    "pin_memory": false,
+    "max_epochs": 25,
+    "early_stopping_patience": 5,
+    "min_epochs": 6,
+    "head_learning_rate": 0.0005,
+    "backbone_learning_rate": 5e-05,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 1.0,
+    "label_smoothing": 0.05,
+    "use_class_weights": true,
+    "amp": true
+  },
+  "hyperparameter_grid": {
+    "strategy": "compact_grid_applied_independently_to_each_backbone",
+    "candidates": [
+      {
+        "id": "lr3e-4_wd1e-4",
+        "training": {
+          "head_learning_rate": 0.0003,
+          "backbone_learning_rate": 3e-05,
+          "weight_decay": 0.0001
+        }
+      },
+      {
+        "id": "lr3e-4_wd5e-4",
+        "training": {
+          "head_learning_rate": 0.0003,
+          "backbone_learning_rate": 3e-05,
+          "weight_decay": 0.0005
+        }
+      },
+      {
+        "id": "lr5e-4_wd1e-4",
+        "training": {
+          "head_learning_rate": 0.0005,
+          "backbone_learning_rate": 5e-05,
+          "weight_decay": 0.0001
+        }
+      },
+      {
+        "id": "lr5e-4_wd5e-4",
+        "training": {
+          "head_learning_rate": 0.0005,
+          "backbone_learning_rate": 5e-05,
+          "weight_decay": 0.0005
+        }
+      }
+    ]
+  },
+  "resource_guard": {
+    "enabled": true,
+    "min_available_ram_gb": 2.0,
+    "max_nonpaged_pool_gb": 6.0
+  },
+  "augmentation": {
+    "enabled": true,
+    "horizontal_flip_probability": 0.0,
+    "rotation_degrees": 7.0,
+    "translate_fraction": 0.03,
+    "scale_min": 0.95,
+    "scale_max": 1.05,
+    "brightness": 0.08,
+    "contrast": 0.08
+  },
+  "selection": {
+    "allow_equal_weight_ensembles": false,
+    "metric": "macro_ovr_auc",
+    "tie_tolerance": 0.0001,
+    "tie_breaker": "multiclass_log_loss_then_stable_name",
+    "prefer_fewer_models_on_tie": true
+  }
+}
